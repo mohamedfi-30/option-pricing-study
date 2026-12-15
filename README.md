@@ -15,9 +15,32 @@ Le modèle est ensuite confronté à des **données réelles** (options SPY, tau
 | Rendements gaussiens i.i.d. | GARCH(1,1) par QMLE, backtesting de VaR (Kupiec, Christoffersen) | `src/garch.py` |
 | Pas de démographie ni de capital | garantie GMMB avec mortalité, rachats, SCR action, mutualisation | `src/actuarial.py` |
 
-Chaque affirmation du mémoire théorique ([docs/cadre_theorique.md](docs/cadre_theorique.md)) est vérifiée par un test automatisé ou une figure du tableau de bord.
+**Principe directeur : chaque affirmation théorique est vérifiée numériquement.** Le mémoire ([docs/cadre_theorique.md](docs/cadre_theorique.md)) énonce les résultats ; un test automatisé (`tests/`) ou une figure (`reports/png/`) les confronte au calcul. Les 76 tests tournent à chaque modification (intégration continue, Python 3.11 à 3.13).
 
 ![Smile SPY : marché, Black-Scholes et Heston calibré](reports/png/heston_smile.png)
+
+## Lire ce dépôt en 10 minutes
+
+1. **Ce README** : la démarche, les résultats chiffrés et les compétences mobilisées.
+2. **Le rapport exécuté** [notebooks/analysis_report.ipynb](notebooks/analysis_report.ipynb) : tous les résultats rejoués pas à pas, avec leurs figures, directement lisible sur GitHub.
+3. **Le mémoire** [docs/cadre_theorique.md](docs/cadre_theorique.md) : le cadre théorique complet (énoncés, démonstrations, hypothèses), chaque section suivie de son encadré « Vérification numérique ».
+4. **Les tests** [tests/](tests/) : un test par affirmation, nommé d'après ce qu'il démontre (par exemple `test_coverage_close_to_nominal`).
+
+## Démarche
+
+Le projet suit une progression du cas où la réponse exacte est connue vers des problèmes réels, où il faut la construire et la valider.
+
+| Étape | Question posée | Méthode | Mémoire |
+|---|---|---|---|
+| 1. Cadre | Quel est le prix d'une option sans arbitrage ? | MBG, lemme d'Itô, Girsanov, mesure risque-neutre, EDP de Black-Scholes | [§1 à §4](docs/cadre_theorique.md#1-modèle-de-marché) |
+| 2. Validation | L'estimateur Monte-Carlo est-il fiable ? | formule exacte comme référence : biais, TCL, couverture des IC, convergence en N^−1/2 | [§5](docs/cadre_theorique.md#5-lestimateur-monte-carlo) |
+| 3. Efficacité | Comment réduire la variance et estimer les sensibilités ? | antithétiques, variable de contrôle, CRN, pathwise, ratio de vraisemblance | [§5.3 et §6](docs/cadre_theorique.md#6-estimer-les-grecques-par-simulation) |
+| 4. Estimation | Que valent les paramètres estimés sur données réelles ? | volatilité historique, IC sous normalité, corrigé de la kurtosis, bootstrap par blocs | [§7](docs/cadre_theorique.md#7-calibration--estimer-les-paramètres-et-mesurer-leur-incertitude) |
+| 5. Confrontation | Le modèle reproduit-il le marché ? | volatilité implicite (Brent), smile, distinction mesure P / mesure Q | [§8](docs/cadre_theorique.md#8-volatilité-implicite-et-smile) |
+| 6. Modèle | Un meilleur modèle fait-il mieux, hors échantillon ? | Heston : transformée de Fourier, schéma QE, calibration par optimisation, validation croisée | [§10](docs/cadre_theorique.md#10-volatilité-stochastique--le-modèle-de-heston) |
+| 7. Risque | Que coûte la couverture réelle ? Quelle VaR est valide ? | simulation de P&L de couverture ; GARCH par QMLE ; backtesting de Kupiec et Christoffersen | [§11](docs/cadre_theorique.md#11-couverture-dynamique--ce-que-coûte-la-réalité) et [§12](docs/cadre_theorique.md#12-volatilité-conditionnelle-et-backtesting-de-la-var) |
+| 8. Actuariat | Combien vaut et combien coûte en capital une garantie d'assurance-vie ? | put sous Q, VaR et CTE sous P, mortalité de Makeham, rachats, SCR action de Solvabilité II, mutualisation | [§9](docs/cadre_theorique.md#9-application-actuarielle--la-garantie-plancher-dun-contrat-en-unités-de-compte) |
+| 9. Synthèse | Quelle source d'erreur domine ? | décomposition : erreur numérique, risque de paramètre, écart P/Q, risque de modèle hors échantillon | [§13](docs/cadre_theorique.md#13-synthèse--hiérarchie-des-sources-dincertitude) |
 
 ## Résultats clés
 
@@ -78,6 +101,33 @@ Snapshot SPY figé du 14/12/2026 ; call de référence K = 705, T = 95 jours ; p
 | Coefficient de variation de la perte par contrat : 1 contrat / portefeuille infini | 4,95 / 3,77 (le risque financier ne se mutualise pas) |
 | Valeur sous Q / CTE 99,5 % sous P (sans démographie) | 5,3 / 34,9 pour une prime de 100 |
 
+## Compétences mobilisées
+
+Chaque ligne renvoie à un résultat chiffré et à l'endroit où le vérifier.
+
+| Domaine | Notions | Résultat | Où le vérifier |
+|---|---|---|---|
+| Calcul stochastique | Itô, Girsanov, martingales, EDP, Feynman-Kac | résidu de l'EDP < 10⁻⁸ ; test de martingale validé aux 12 dates | `test_black_scholes_pde_identity`, `test_martingale_property` |
+| Statistique inférentielle | TCL, IC asymptotiques, IC de Wilson, tests de normalité | couverture des IC de 94,6 %, IC de Wilson [93,0 % ; 95,8 %] contenant 95 % | `test_coverage_close_to_nominal`, `test_normality_tests_on_gaussian_and_heavy_tails` |
+| Simulation | Monte-Carlo, réduction de variance, schéma d'Euler, schéma QE | pente −0,505 ; variance divisée par 56 ; biais d'Euler en O(dt) | `test_convergence_rate_half`, `test_control_variate_gain_matches_theory` |
+| Estimation de sensibilités | différences finies et CRN, pathwise, ratio de vraisemblance | écart-type du Gamma divisé par 68 grâce aux CRN | `test_crn_reduces_gamma_variance`, `test_pathwise_and_likelihood_ratio_unbiased` |
+| Statistique des séries temporelles | dépendance, bootstrap par blocs, QMLE, erreurs sandwich | IC sur σ élargi de 45 % par le bootstrap par blocs ; GARCH : persistance 0,958 | `test_block_bootstrap_widens_the_interval_under_volatility_clustering`, `test_garch_qmle_recovers_simulated_parameters` |
+| Optimisation et méthodes numériques | moindres carrés non linéaires sous contraintes, multi-départs, quadrature de Gauss-Legendre, méthode de Brent | Heston retrouve ses paramètres sur données synthétiques ; quadrature exacte à 10⁻⁸ | `test_calibration_recovers_parameters_from_synthetic_prices`, `test_heston_quadrature_matches_adaptive_reference` |
+| Validation de modèles | validation hors échantillon, backtesting, tests du rapport de vraisemblance | Heston 5 à 18 fois plus précis hors échantillon ; seule la VaR GARCH + FHS validée à 99 % | `test_out_of_sample_validation_predicts_an_unseen_expiry`, `test_christoffersen_statistic_matches_hand_computation` |
+| Gestion des risques | Grecques, couverture discrète, prime de variance, VaR | erreur de couverture en 1/√N (pente −0,48) ; E[P&L] = C(σ_imp) − C(σ_réel) vérifiée | `test_discrete_hedging_error_decreases_as_one_over_sqrt_n`, `test_expected_pnl_equals_price_difference_whatever_the_hedge` |
+| Actuariat et Solvabilité II | valorisation market-consistent, VaR/CTE, mortalité, rachats, SCR, mutualisation | garantie 3,17 (contrôle MC 3,17 ± 0,04) ; SCR 9,8 pour 100 de prime ; CV plancher 3,77 | `test_gmmb_monte_carlo_contains_closed_form`, `test_scr_is_positive_and_increases_with_symmetric_adjustment`, `test_pooling_diversifies_mortality_but_not_financial_risk` |
+| Génie logiciel | code modulaire, tests, intégration continue, reproductibilité | 76 tests ; CI sous Python 3.11 à 3.13 ; deux exécutions donnent le même résultat | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
+
+### Figures principales
+
+| | |
+|---|---|
+| ![Backtesting de VaR](reports/png/var_backtest.png) | ![Erreur de couverture](reports/png/hedge_error.png) |
+| ![Volatilité GARCH](reports/png/garch_vol.png) | ![SCR action](reports/png/scr.png) |
+| ![Sources d'incertitude](reports/png/uncertainty.png) | ![Couverture des IC](reports/png/coverage.png) |
+
+Les 26 figures sont dans [reports/png/](reports/png/).
+
 ## Lancer le projet
 
 Python 3.11 ou plus récent (développé avec 3.14). Sous Windows, remplacer `python` par `py`.
@@ -90,33 +140,12 @@ python -m ruff check .               # analyse statique (0 erreur attendue)
 python main.py                       # pipeline complet sur le snapshot figé (aucun accès réseau)
 python main.py --png                 # exporte aussi les figures en PNG (nécessite kaleido)
 python main.py --refresh             # télécharge un nouveau snapshot (yfinance + FRED), puis analyse
-python -m streamlit run app.py       # tableau de bord interactif
+python -m streamlit run app.py       # tableau de bord interactif local (facultatif)
 ```
 
-`main.py` est déterministe : deux exécutions produisent le même `data/processed/key_results.json`.
+`main.py` est déterministe : deux exécutions produisent le même `data/processed/key_results.json`, d'où proviennent tous les chiffres de ce README et du mémoire.
 
-## Tableau de bord
-
-La barre latérale règle S₀, K, T, r, σ, q, N et la graine ; elle est préremplie avec les paramètres calibrés sur le snapshot. Le tableau de bord compte 13 onglets :
-
-1. Synthèse
-2. Cadre théorique
-3. Trajectoires et test de martingale
-4. Convergence et IC
-5. Réduction de variance
-6. Grecques
-7. Données et calibration
-8. Marché et smile
-9. Heston : calibration, smile ajusté, Monte-Carlo QE
-10. Couverture dynamique : P&L, erreur en 1/√N, mauvaise volatilité, coûts
-11. GARCH et VaR : volatilité conditionnelle, structure par terme, backtesting
-12. Application actuarielle : garantie, mortalité, rachats, SCR, mutualisation
-13. Incertitudes et limites
-
-| | |
-|---|---|
-| ![Backtesting de VaR](reports/png/var_backtest.png) | ![Erreur de couverture](reports/png/hedge_error.png) |
-| ![Volatilité GARCH](reports/png/garch_vol.png) | ![SCR action](reports/png/scr.png) |
+Le tableau de bord local (13 onglets) permet de faire varier les paramètres et de rejouer chaque expérience ; il n'est pas nécessaire pour lire les résultats.
 
 ## Organisation du code
 
@@ -140,7 +169,7 @@ notebooks/analysis_report.ipynb   rapport exécuté
 docs/cadre_theorique.md           mémoire théorique et bibliographie
 data/raw/<date>_SPY/              snapshot de marché figé (reproductibilité)
 data/processed/                   résultats (CSV, JSON)
-reports/                          figures HTML interactives (et PNG)
+reports/png/                      figures (les versions HTML interactives sont régénérées par main.py)
 ```
 
 ## Données
