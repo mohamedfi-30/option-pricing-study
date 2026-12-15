@@ -1,0 +1,10 @@
+numpy>=2.0
+scipy>=1.13
+pandas>=2.2
+plotly>=6.0
+streamlit>=1.45
+yfinance>=0.2.50
+pytest>=8.0
+ruff>=0.6
+# optionnel : export PNG des figures (py main.py --png)
+kaleido>=1.0

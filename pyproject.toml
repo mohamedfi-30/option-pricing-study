@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "option-pricing-study"
+version = "1.0.0"
+description = "Black-Scholes, Monte-Carlo, Heston, couverture dynamique, GARCH et garanties actuarielles : cadre théorique et validation statistique"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "pandas>=2.2",
+    "plotly>=6.0",
+    "streamlit>=1.45",
+    "yfinance>=0.2.50",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+png = ["kaleido>=1.0"]
+
+[tool.setuptools]
+packages = ["src", "visualization"]
+py-modules = ["main"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["slow: tests longs (tableau de bord complet), exclus avec -m 'not slow'"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-include = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "I"]
+ignore = ["E741"]  # noms mathématiques (l, I) assumés
+
+[tool.ruff.lint.per-file-ignores]
+"*.ipynb" = ["E402"]  # le notebook ajoute la racine du projet au chemin avant d'importer

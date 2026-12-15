@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+# data/raw/ est volontairement versionné : il garantit la reproductibilité des résultats.
+build/
+*.egg-info/
+# figures HTML interactives (lourdes, régénérées par `python main.py`) ; les PNG restent versionnés
+reports/*.html
+# préparation personnelle de candidature : non publiée
+docs/fiche_candidature.md

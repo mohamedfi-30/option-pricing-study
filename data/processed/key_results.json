@@ -1,0 +1,833 @@
+{
+  "snapshot": {
+    "ticker": "SPY",
+    "as_of": "2026-12-14",
+    "S0": 701.0800170898438,
+    "r": 0.0436,
+    "rate_source": "FRED DGS3MO",
+    "q": 0.010758092718836473,
+    "sigma_hist": 0.15397663286495644,
+    "sigma_ci_normal": [
+      0.1416045152051965,
+      0.1687360828383621
+    ],
+    "sigma_ci_robust": [
+      0.13023110261094256,
+      0.17772216311897032
+    ],
+    "sigma_ci_block": [
+      0.11788633009218015,
+      0.186754255995018
+    ],
+    "kurtosis": 7.240486638713895,
+    "mu_hat": 0.09631955923468467,
+    "mu_se": 0.1094220421794345
+  },
+  "params": {
+    "S0": 701.0800170898438,
+    "K": 705.0,
+    "T": 0.2602739726027397,
+    "r": 0.0436,
+    "sigma": 0.15397663286495644,
+    "q": 0.010758092718836473
+  },
+  "bs_atm": 22.924367527309414,
+  "martingale_all_in_ci": true,
+  "loglog_slope": -0.5053138146055398,
+  "coverage": {
+    "rate": 0.946,
+    "wilson_ci": [
+      0.9302078451539475,
+      0.9583786862769372
+    ],
+    "n_rep": 1000
+  },
+  "gamma_sd_ratio_no_crn_vs_crn": 68.15226902489464,
+  "normality": {
+    "n": 499,
+    "skewness": 0.6246056975707883,
+    "excess_kurtosis": 16.32408048521755,
+    "jarque_bera": 5454.49438429606,
+    "jb_pvalue": 0.0,
+    "ks": 0.10964135558780819,
+    "ks_pvalue": 1.1147782295372538e-05,
+    "shapiro": 0.8578333070775567,
+    "shapiro_pvalue": 7.589255003714325e-21
+  },
+  "price_ci_param_risk": [
+    17.804561616633464,
+    27.57424378567896
+  ],
+  "market_atm_mid": 29.060000000000002,
+  "heston": {
+    "v0": 0.05287699499199729,
+    "kappa": 9.26753561613559,
+    "theta": 0.05550946552573977,
+    "sigma": 1.9959211242575896,
+    "rho": -0.7637034704639544,
+    "feller": -2.9548292366727926,
+    "rmse_iv": 0.004906834803599414,
+    "n_options": 162,
+    "comparison": [
+      {
+        "modèle": "BS, σ historique",
+        "RMSE IV (points)": 9.283303473279652,
+        "erreur absolue moyenne IV (points)": 6.8898130663025245,
+        "erreur max IV (points)": 25.374326480618
+      },
+      {
+        "modèle": "BS, meilleur σ constant",
+        "RMSE IV (points)": 6.669210121850007,
+        "erreur absolue moyenne IV (points)": 5.621425504313776,
+        "erreur max IV (points)": 18.916667483146895
+      },
+      {
+        "modèle": "Heston calibré",
+        "RMSE IV (points)": 0.4906834803599414,
+        "erreur absolue moyenne IV (points)": 0.32533448490429395,
+        "erreur max IV (points)": 2.8738906149237686
+      }
+    ],
+    "flat_sigma": 0.21855322283966747,
+    "ref_price": 28.7031612849427,
+    "qe_price": 28.663341223851226,
+    "qe_se": 0.04885089786900836,
+    "qe_contains": 1.0,
+    "iv_ref": 0.19722884523223924,
+    "out_of_sample": [
+      {
+        "échéance prédite": "2027-01-15",
+        "options": 50,
+        "RMSE Heston, apprentissage (points)": 0.1488167435750951,
+        "RMSE Heston, hors échantillon (points)": 1.614694600848117,
+        "RMSE BS σ constant, hors échantillon (points)": 8.897708870055093
+      },
+      {
+        "échéance prédite": "2027-03-19",
+        "options": 56,
+        "RMSE Heston, apprentissage (points)": 0.5655429047889232,
+        "RMSE Heston, hors échantillon (points)": 0.3457883647429492,
+        "RMSE BS σ constant, hors échantillon (points)": 6.244748982275375
+      },
+      {
+        "échéance prédite": "2027-06-17",
+        "options": 56,
+        "RMSE Heston, apprentissage (points)": 0.5333913848874439,
+        "RMSE Heston, hors échantillon (points)": 0.6411937211002829,
+        "RMSE BS σ constant, hors échantillon (points)": 5.0940371407438985
+      }
+    ],
+    "ref_out_of_sample": {
+      "Modèle hors échantillon : BS, σ constant": 32.6913802016108,
+      "Modèle hors échantillon : Heston": 28.516352274227103
+    }
+  },
+  "uncertainty": [
+    {
+      "source": "Erreur Monte-Carlo (N = 100 000)",
+      "nature": "demi-largeur d'IC à 95 %",
+      "ampleur": 0.2115542737761622,
+      "en % du prix BS": 0.9228358144412977
+    },
+    {
+      "source": "Risque de paramètre (IC sur σ)",
+      "nature": "demi-largeur d'IC à 95 %",
+      "ampleur": 4.884841084522748,
+      "en % du prix BS": 21.308509727492016
+    },
+    {
+      "source": "BS(σ historique) : mesure P au lieu de Q",
+      "nature": "écart au prix de marché",
+      "ampleur": 6.135632472690588,
+      "en % du prix BS": 26.764675035772797
+    },
+    {
+      "source": "Modèle hors échantillon : BS, σ constant",
+      "nature": "écart au prix de marché",
+      "ampleur": 3.6313802016107957,
+      "en % du prix BS": 15.84069962796048
+    },
+    {
+      "source": "Modèle hors échantillon : Heston",
+      "nature": "écart au prix de marché",
+      "ampleur": 0.5436477257728995,
+      "en % du prix BS": 2.3714840774789585
+    }
+  ],
+  "actuarial": [
+    {
+      "T (ans)": 5,
+      "G / P": 0.8,
+      "valeur sous Q (BS)": 1.7034171398746274,
+      "espérance sous P": 0.5145410690303335,
+      "proba de payer (P)": 0.06116,
+      "VaR 99.5% (P)": 19.165360671753984,
+      "CTE 99.5% (P)": 23.544524110261058
+    },
+    {
+      "T (ans)": 5,
+      "G / P": 0.9,
+      "valeur sous Q (BS)": 3.440589782456211,
+      "espérance sous P": 1.2060060826860968,
+      "proba de payer (P)": 0.11429,
+      "VaR 99.5% (P)": 27.206615088419582,
+      "CTE 99.5% (P)": 31.585778526926656
+    },
+    {
+      "T (ans)": 5,
+      "G / P": 1.0,
+      "valeur sous Q (BS)": 6.0235795558832415,
+      "espérance sous P": 2.394073910476174,
+      "proba de payer (P)": 0.184425,
+      "VaR 99.5% (P)": 35.24786950508518,
+      "CTE 99.5% (P)": 39.62703294359225
+    },
+    {
+      "T (ans)": 5,
+      "G / P": 1.1,
+      "valeur sous Q (BS)": 9.48685034111751,
+      "espérance sous P": 4.201975774938462,
+      "proba de payer (P)": 0.267245,
+      "VaR 99.5% (P)": 43.289123921750786,
+      "CTE 99.5% (P)": 47.668287360257864
+    },
+    {
+      "T (ans)": 5,
+      "G / P": 1.2,
+      "valeur sous Q (BS)": 13.792565973524631,
+      "espérance sous P": 6.707151267004052,
+      "proba de payer (P)": 0.356565,
+      "VaR 99.5% (P)": 51.33037833841637,
+      "CTE 99.5% (P)": 55.70954177692345
+    },
+    {
+      "T (ans)": 10,
+      "G / P": 0.8,
+      "valeur sous Q (BS)": 2.035360985822347,
+      "espérance sous P": 0.36407600421847286,
+      "proba de payer (P)": 0.0421,
+      "VaR 99.5% (P)": 17.46104783344858,
+      "CTE 99.5% (P)": 21.98912112484189
+    },
+    {
+      "T (ans)": 10,
+      "G / P": 0.9,
+      "valeur sous Q (BS)": 3.443675905645275,
+      "espérance sous P": 0.7181671140441541,
+      "proba de payer (P)": 0.06854,
+      "VaR 99.5% (P)": 23.927225092802974,
+      "CTE 99.5% (P)": 28.455298384196286
+    },
+    {
+      "T (ans)": 10,
+      "G / P": 1.0,
+      "valeur sous Q (BS)": 5.322348323414923,
+      "espérance sous P": 1.2658265668318849,
+      "proba de payer (P)": 0.10206,
+      "VaR 99.5% (P)": 30.39340235215737,
+      "CTE 99.5% (P)": 34.921475643550686
+    },
+    {
+      "T (ans)": 10,
+      "G / P": 1.1,
+      "valeur sous Q (BS)": 7.67887614330234,
+      "espérance sous P": 2.048812595543778,
+      "proba de payer (P)": 0.14085,
+      "VaR 99.5% (P)": 36.859579611511776,
+      "CTE 99.5% (P)": 41.38765290290509
+    },
+    {
+      "T (ans)": 10,
+      "G / P": 1.2,
+      "valeur sous Q (BS)": 10.500985222551797,
+      "espérance sous P": 3.1007462316320615,
+      "proba de payer (P)": 0.185255,
+      "VaR 99.5% (P)": 43.32575687086617,
+      "CTE 99.5% (P)": 47.85383016225947
+    }
+  ],
+  "garch": {
+    "omega": 0.041962557999420155,
+    "alpha": 0.15967922750130467,
+    "beta": 0.7985428652728842,
+    "persistence": 0.9582220927741889,
+    "se_robust": {
+      "omega": 0.008857918515194043,
+      "alpha": 0.020824605366843277,
+      "beta": 0.023401810577913938
+    },
+    "se_mle": {
+      "omega": 0.0055190244100329746,
+      "alpha": 0.014645335085521129,
+      "beta": 0.016278622838245483
+    },
+    "half_life_days": 16.242198928141292,
+    "long_run_vol": 0.1590955041163545,
+    "next_day_vol_annual": 0.22169080298711502,
+    "loglik": -4751.127238710933,
+    "n": 3768,
+    "h0": 1.0991979274168329,
+    "std_resid_kurtosis": 5.1924165351095715,
+    "returns_kurtosis": 17.522069532409166,
+    "sample": [
+      "2011-12-16",
+      "2026-12-11"
+    ]
+  },
+  "vol_term_structure": [
+    {
+      "échéance": "2027-01-15",
+      "jours": 32,
+      "IV ATM (marché)": 0.2116103677981268,
+      "prévision GARCH": 0.2027381576973079
+    },
+    {
+      "échéance": "2027-03-19",
+      "jours": 95,
+      "IV ATM (marché)": 0.2054222749826631,
+      "prévision GARCH": 0.1828625698269356
+    },
+    {
+      "échéance": "2027-06-17",
+      "jours": 185,
+      "IV ATM (marché)": 0.20840345782535,
+      "prévision GARCH": 0.17248104601045314
+    }
+  ],
+  "var_backtest": [
+    {
+      "méthode": "Normale, σ sur 250 j",
+      "niveau": "95%",
+      "jours": 2768,
+      "violations": 145,
+      "attendues": 138.40000000000012,
+      "taux": 0.05238439306358381,
+      "p Kupiec": 0.5677676996013432,
+      "p indépendance": 0.00018062156355685996,
+      "p couverture cond.": 0.0007658364118109863,
+      "verdict (5 %)": "rejeté"
+    },
+    {
+      "méthode": "EWMA (λ = 0,94)",
+      "niveau": "95%",
+      "jours": 2768,
+      "violations": 155,
+      "attendues": 138.40000000000012,
+      "taux": 0.0559971098265896,
+      "p Kupiec": 0.15514658250251634,
+      "p indépendance": 0.2565611827553146,
+      "p couverture cond.": 0.19127137000571945,
+      "verdict (5 %)": "validé"
+    },
+    {
+      "méthode": "GARCH(1,1)",
+      "niveau": "95%",
+      "jours": 2768,
+      "violations": 147,
+      "attendues": 138.40000000000012,
+      "taux": 0.05310693641618497,
+      "p Kupiec": 0.457578060289598,
+      "p indépendance": 0.07048764457320389,
+      "p couverture cond.": 0.14782587741615688,
+      "verdict (5 %)": "validé"
+    },
+    {
+      "méthode": "Simulation historique 250 j",
+      "niveau": "95%",
+      "jours": 2768,
+      "violations": 146,
+      "attendues": 138.40000000000012,
+      "taux": 0.052745664739884394,
+      "p Kupiec": 0.5110623045090426,
+      "p indépendance": 1.3631184311171275e-06,
+      "p couverture cond.": 6.914048856303463e-06,
+      "verdict (5 %)": "rejeté"
+    },
+    {
+      "méthode": "GARCH + FHS",
+      "niveau": "95%",
+      "jours": 2768,
+      "violations": 137,
+      "attendues": 138.40000000000012,
+      "taux": 0.04949421965317919,
+      "p Kupiec": 0.9026686106318627,
+      "p indépendance": 0.11490084774763817,
+      "p couverture cond.": 0.2864416130058469,
+      "verdict (5 %)": "validé"
+    },
+    {
+      "méthode": "Normale, σ sur 250 j",
+      "niveau": "99%",
+      "jours": 2768,
+      "violations": 74,
+      "attendues": 27.680000000000025,
+      "taux": 0.026734104046242775,
+      "p Kupiec": 2.3548071868755027e-13,
+      "p indépendance": 0.0007515691877154484,
+      "p couverture cond.": 7.524909764455252e-15,
+      "verdict (5 %)": "rejeté"
+    },
+    {
+      "méthode": "EWMA (λ = 0,94)",
+      "niveau": "99%",
+      "jours": 2768,
+      "violations": 64,
+      "attendues": 27.680000000000025,
+      "taux": 0.023121387283236993,
+      "p Kupiec": 3.084663043501554e-09,
+      "p indépendance": 0.07727639729729055,
+      "p couverture cond.": 4.9421410678676265e-09,
+      "verdict (5 %)": "rejeté"
+    },
+    {
+      "méthode": "GARCH(1,1)",
+      "niveau": "99%",
+      "jours": 2768,
+      "violations": 61,
+      "attendues": 27.680000000000025,
+      "taux": 0.02203757225433526,
+      "p Kupiec": 3.9644404820812126e-08,
+      "p indépendance": 0.5890453170780832,
+      "p couverture cond.": 2.4321882138059296e-07,
+      "verdict (5 %)": "rejeté"
+    },
+    {
+      "méthode": "Simulation historique 250 j",
+      "niveau": "99%",
+      "jours": 2768,
+      "violations": 46,
+      "attendues": 27.680000000000025,
+      "taux": 0.016618497109826588,
+      "p Kupiec": 0.0013949755729801895,
+      "p indépendance": 0.0008485323333304052,
+      "p couverture cond.": 2.3180732520733705e-05,
+      "verdict (5 %)": "rejeté"
+    },
+    {
+      "méthode": "GARCH + FHS",
+      "niveau": "99%",
+      "jours": 2768,
+      "violations": 33,
+      "attendues": 27.680000000000025,
+      "taux": 0.011921965317919074,
+      "p Kupiec": 0.3239417648254595,
+      "p indépendance": 0.06318872672811339,
+      "p couverture cond.": 0.10944788743111186,
+      "verdict (5 %)": "validé"
+    }
+  ],
+  "hedging": {
+    "sigma_imp": 0.19722884523223924,
+    "slope": -0.48340029510057614,
+    "error": [
+      {
+        "N": 4,
+        "P&L moyen": -0.010634981338665512,
+        "SE moyenne": 0.08035338742301489,
+        "écart-type P&L": 11.363685027624733,
+        "approx. Kamal-Derman": 12.3958948712765
+      },
+      {
+        "N": 8,
+        "P&L moyen": -0.015146510134150725,
+        "SE moyenne": 0.057968695780081285,
+        "écart-type P&L": 8.198011576527096,
+        "approx. Kamal-Derman": 8.765221322355158
+      },
+      {
+        "N": 16,
+        "P&L moyen": -0.06732949236877718,
+        "SE moyenne": 0.041687663018170326,
+        "écart-type P&L": 5.895525842393579,
+        "approx. Kamal-Derman": 6.19794743563825
+      },
+      {
+        "N": 32,
+        "P&L moyen": 0.016346569698493203,
+        "SE moyenne": 0.029921262360606306,
+        "écart-type P&L": 4.231505503369305,
+        "approx. Kamal-Derman": 4.382610661177579
+      },
+      {
+        "N": 64,
+        "P&L moyen": 0.03440556219837802,
+        "SE moyenne": 0.021502061019825294,
+        "écart-type P&L": 3.0408506313210797,
+        "approx. Kamal-Derman": 3.098973717819125
+      },
+      {
+        "N": 128,
+        "P&L moyen": 0.018208028547293125,
+        "SE moyenne": 0.015156681117258663,
+        "écart-type P&L": 2.1434783996591396,
+        "approx. Kamal-Derman": 2.1913053305887895
+      },
+      {
+        "N": 256,
+        "P&L moyen": -0.008152956215239964,
+        "SE moyenne": 0.010741668004591056,
+        "écart-type P&L": 1.5191012574601814,
+        "approx. Kamal-Derman": 1.5494868589095625
+      }
+    ],
+    "wrong_vol": [
+      {
+        "σ réalisée": 0.154,
+        "delta calculé avec": "σ implicite",
+        "P&L moyen": 6.154419760443181,
+        "SE": 0.016819949762149386,
+        "écart-type P&L": 2.3787001072065777,
+        "C(σ_imp) − C(σ_réel)": 6.1323174140394485,
+        "théorie dans IC": true
+      },
+      {
+        "σ réalisée": 0.154,
+        "delta calculé avec": "σ réalisée",
+        "P&L moyen": 6.136403044176497,
+        "SE": 0.008641331828577813,
+        "écart-type P&L": 1.222068866894104,
+        "C(σ_imp) − C(σ_réel)": 6.1323174140394485,
+        "théorie dans IC": true
+      },
+      {
+        "σ réalisée": 0.1829,
+        "delta calculé avec": "σ implicite",
+        "P&L moyen": 2.0233597924750057,
+        "SE": 0.011324047438488707,
+        "écart-type P&L": 1.6014621468467036,
+        "C(σ_imp) − C(σ_réel)": 2.032487205643065,
+        "théorie dans IC": true
+      },
+      {
+        "σ réalisée": 0.1829,
+        "delta calculé avec": "σ réalisée",
+        "P&L moyen": 2.0276179741603273,
+        "SE": 0.010092329174741219,
+        "écart-type P&L": 1.4272708794852698,
+        "C(σ_imp) − C(σ_réel)": 2.032487205643065,
+        "théorie dans IC": true
+      },
+      {
+        "σ réalisée": 0.1972,
+        "delta calculé avec": "σ implicite",
+        "P&L moyen": -0.014722389680382093,
+        "SE": 0.01102794672957404,
+        "écart-type P&L": 1.5595871830091628,
+        "C(σ_imp) − C(σ_réel)": 0.004091349685154455,
+        "théorie dans IC": true
+      },
+      {
+        "σ réalisée": 0.1972,
+        "delta calculé avec": "σ réalisée",
+        "P&L moyen": -0.014748353346771086,
+        "SE": 0.011028041004652978,
+        "écart-type P&L": 1.5596005155186854,
+        "C(σ_imp) − C(σ_réel)": 0.004091349685154455,
+        "théorie dans IC": true
+      },
+      {
+        "σ réalisée": 0.2472,
+        "delta calculé avec": "σ implicite",
+        "P&L moyen": -7.097103337416201,
+        "SE": 0.02507212286857382,
+        "écart-type P&L": 3.5457336198221725,
+        "C(σ_imp) − C(σ_réel)": -7.0859678954399214,
+        "théorie dans IC": true
+      },
+      {
+        "σ réalisée": 0.2472,
+        "delta calculé avec": "σ réalisée",
+        "P&L moyen": -7.082617096874539,
+        "SE": 0.013685414100366883,
+        "écart-type P&L": 1.9354098227430836,
+        "C(σ_imp) − C(σ_réel)": -7.0859678954399214,
+        "théorie dans IC": true
+      }
+    ],
+    "costs": [
+      {
+        "N": 4,
+        "coût moyen": 0.3628031685698401,
+        "P&L moyen": -0.37446887891850456,
+        "écart-type P&L": 11.397275772611522
+      },
+      {
+        "N": 16,
+        "coût moyen": 0.6124000356953307,
+        "P&L moyen": -0.5752930732820901,
+        "écart-type P&L": 5.928123741809349
+      },
+      {
+        "N": 64,
+        "coût moyen": 1.0681795487352428,
+        "P&L moyen": -1.095922458449503,
+        "écart-type P&L": 3.055269130259988
+      },
+      {
+        "N": 256,
+        "coût moyen": 1.9622586954540981,
+        "P&L moyen": -1.9605095084978703,
+        "écart-type P&L": 1.6976209769047732
+      }
+    ],
+    "seller": {
+      "σ réalisée = σ historique": {
+        "mean": 6.118238172819442,
+        "sd": 2.350973863780299,
+        "q01": 1.7038905558965693,
+        "p_loss": 0.0
+      },
+      "σ réalisée = σ implicite": {
+        "mean": -0.008796932533912541,
+        "sd": 1.5461774773628032,
+        "q01": -4.211246518002694,
+        "p_loss": 0.4992
+      }
+    },
+    "premium": 29.060000000000002
+  },
+  "gmmb": {
+    "contract": {
+      "age": 50,
+      "lapse": 0.05,
+      "fee": 0.01,
+      "T": 10
+    },
+    "value": {
+      "proba en vigueur à T": 0.5945802908435661,
+      "put (sans démographie)": 5.322348323414923,
+      "garantie": 3.1645634141068113,
+      "frais futurs": 7.465195841457945,
+      "NAV": 4.300632427351133
+    },
+    "mc_price": 3.1738651287323085,
+    "mc_se": 0.018034132621924978,
+    "mc_contains": 1.0,
+    "scr": [
+      {
+        "G / F0": 0.8,
+        "ajustement symétrique": -0.1,
+        "choc": 0.29000000000000004,
+        "NAV": 6.255010314536046,
+        "NAV choquée": 1.758712703258169,
+        "garantie": 1.2101855269218986,
+        "garantie choquée": 3.5415763441769714,
+        "frais futurs": 7.465195841457945,
+        "frais futurs choqués": 5.3002890474351405,
+        "SCR action": 4.4962976112778765
+      },
+      {
+        "G / F0": 0.8,
+        "ajustement symétrique": 0.0,
+        "choc": 0.39,
+        "NAV": 6.255010314536046,
+        "NAV choquée": -0.583318177977155,
+        "garantie": 1.2101855269218986,
+        "garantie choquée": 5.137087641266501,
+        "frais futurs": 7.465195841457945,
+        "frais futurs choqués": 4.553769463289346,
+        "SCR action": 6.838328492513201
+      },
+      {
+        "G / F0": 0.8,
+        "ajustement symétrique": 0.1,
+        "choc": 0.49,
+        "NAV": 6.255010314536046,
+        "NAV choquée": -3.599381294074655,
+        "garantie": 1.2101855269218986,
+        "garantie choquée": 7.406631173218207,
+        "frais futurs": 7.465195841457945,
+        "frais futurs choqués": 3.807249879143552,
+        "SCR action": 9.854391608610701
+      },
+      {
+        "G / F0": 0.9,
+        "ajustement symétrique": -0.1,
+        "choc": 0.29000000000000004,
+        "NAV": 5.417654019908396,
+        "NAV choquée": -0.04413837831101386,
+        "garantie": 2.0475418215495487,
+        "garantie choquée": 5.344427425746154,
+        "frais futurs": 7.465195841457945,
+        "frais futurs choqués": 5.3002890474351405,
+        "SCR action": 5.461792398219409
+      },
+      {
+        "G / F0": 0.9,
+        "ajustement symétrique": 0.0,
+        "choc": 0.39,
+        "NAV": 5.417654019908396,
+        "NAV choquée": -2.8598686905916804,
+        "garantie": 2.0475418215495487,
+        "garantie choquée": 7.413638153881027,
+        "frais futurs": 7.465195841457945,
+        "frais futurs choqués": 4.553769463289346,
+        "SCR action": 8.277522710500076
+      },
+      {
+        "G / F0": 0.9,
+        "ajustement symétrique": 0.1,
+        "choc": 0.49,
+        "NAV": 5.417654019908396,
+        "NAV choquée": -6.389451599390821,
+        "garantie": 2.0475418215495487,
+        "garantie choquée": 10.196701478534372,
+        "frais futurs": 7.465195841457945,
+        "frais futurs choqués": 3.807249879143552,
+        "SCR action": 11.807105619299216
+      },
+      {
+        "G / F0": 1.0,
+        "ajustement symétrique": -0.1,
+        "choc": 0.29000000000000004,
+        "NAV": 4.300632427351133,
+        "NAV choquée": -2.195988958464987,
+        "garantie": 3.1645634141068113,
+        "garantie choquée": 7.496278005900128,
+        "frais futurs": 7.465195841457945,
+        "frais futurs choqués": 5.3002890474351405,
+        "SCR action": 6.496621385816121
+      },
+      {
+        "G / F0": 1.0,
+        "ajustement symétrique": 0.0,
+        "choc": 0.39,
+        "NAV": 4.300632427351133,
+        "NAV choquée": -5.465520450528962,
+        "garantie": 3.1645634141068113,
+        "garantie choquée": 10.019289913818309,
+        "frais futurs": 7.465195841457945,
+        "frais futurs choqués": 4.553769463289346,
+        "SCR action": 9.766152877880096
+      },
+      {
+        "G / F0": 1.0,
+        "ajustement symétrique": 0.1,
+        "choc": 0.49,
+        "NAV": 4.300632427351133,
+        "NAV choquée": -9.4508377205812,
+        "garantie": 3.1645634141068113,
+        "garantie choquée": 13.258087599724751,
+        "frais futurs": 7.465195841457945,
+        "frais futurs choqués": 3.807249879143552,
+        "SCR action": 13.751470147932334
+      },
+      {
+        "G / F0": 1.1,
+        "ajustement symétrique": -0.1,
+        "choc": 0.29000000000000004,
+        "NAV": 2.8994874308215186,
+        "NAV choquée": -4.652525478277792,
+        "garantie": 4.565708410636426,
+        "garantie choquée": 9.952814525712933,
+        "frais futurs": 7.465195841457945,
+        "frais futurs choqués": 5.3002890474351405,
+        "SCR action": 7.552012909099311
+      },
+      {
+        "G / F0": 1.1,
+        "ajustement symétrique": 0.0,
+        "choc": 0.39,
+        "NAV": 2.8994874308215186,
+        "NAV choquée": -8.339744234596576,
+        "garantie": 4.565708410636426,
+        "garantie choquée": 12.893513697885924,
+        "frais futurs": 7.465195841457945,
+        "frais futurs choqués": 4.553769463289346,
+        "SCR action": 11.239231665418096
+      },
+      {
+        "G / F0": 1.1,
+        "ajustement symétrique": 0.1,
+        "choc": 0.49,
+        "NAV": 2.8994874308215186,
+        "NAV choquée": -12.716662422100082,
+        "garantie": 4.565708410636426,
+        "garantie choquée": 16.523912301243634,
+        "frais futurs": 7.465195841457945,
+        "frais futurs choqués": 3.807249879143552,
+        "SCR action": 15.616149852921602
+      },
+      {
+        "G / F0": 1.2,
+        "ajustement symétrique": -0.1,
+        "choc": 0.29000000000000004,
+        "NAV": 1.2215169936891073,
+        "NAV choquée": -7.367806413980278,
+        "garantie": 6.243678847768837,
+        "garantie choquée": 12.668095461415419,
+        "frais futurs": 7.465195841457945,
+        "frais futurs choqués": 5.3002890474351405,
+        "SCR action": 8.589323407669387
+      },
+      {
+        "G / F0": 1.2,
+        "ajustement symétrique": 0.0,
+        "choc": 0.39,
+        "NAV": 1.2215169936891073,
+        "NAV choquée": -11.428524994536385,
+        "garantie": 6.243678847768837,
+        "garantie choquée": 15.982294457825732,
+        "frais futurs": 7.465195841457945,
+        "frais futurs choqués": 4.553769463289346,
+        "SCR action": 12.650041988225492
+      },
+      {
+        "G / F0": 1.2,
+        "ajustement symétrique": 0.1,
+        "choc": 0.49,
+        "NAV": 1.2215169936891073,
+        "NAV choquée": -16.13442966532305,
+        "garantie": 6.243678847768837,
+        "garantie choquée": 19.941679544466602,
+        "frais futurs": 7.465195841457945,
+        "frais futurs choqués": 3.807249879143552,
+        "SCR action": 17.355946659012158
+      }
+    ],
+    "pooling": [
+      {
+        "contrats": 1.0,
+        "perte moyenne par contrat": 0.7477274403776525,
+        "écart-type par contrat": 3.6980080736429923,
+        "coefficient de variation": 4.9456631841346494,
+        "VaR 99.5% par contrat": 26.838963584802567
+      },
+      {
+        "contrats": 10.0,
+        "perte moyenne par contrat": 0.7495444744544313,
+        "écart-type par contrat": 2.9284303279426935,
+        "coefficient de variation": 3.9069467226400425,
+        "VaR 99.5% par contrat": 19.263190516048482
+      },
+      {
+        "contrats": 100.0,
+        "perte moyenne par contrat": 0.7484311339170812,
+        "écart-type par contrat": 2.8353039772277313,
+        "coefficient de variation": 3.7883298125086484,
+        "VaR 99.5% par contrat": 18.15541269095413
+      },
+      {
+        "contrats": 1000.0,
+        "perte moyenne par contrat": 0.748153020405009,
+        "écart-type par contrat": 2.823349356290828,
+        "coefficient de variation": 3.7737592167474263,
+        "VaR 99.5% par contrat": 17.892518877622933
+      },
+      {
+        "contrats": 10000.0,
+        "perte moyenne par contrat": 0.7483266218252981,
+        "écart-type par contrat": 2.8226357094003087,
+        "coefficient de variation": 3.7719300998745866,
+        "VaR 99.5% par contrat": 17.792256208967654
+      },
+      {
+        "contrats": -1.0,
+        "perte moyenne par contrat": 0.7484257683854533,
+        "écart-type par contrat": 2.823279041246059,
+        "coefficient de variation": 3.7722899992294456,
+        "VaR 99.5% par contrat": 17.803775017614807
+      }
+    ]
+  }
+}

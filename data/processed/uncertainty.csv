@@ -1,0 +1,6 @@
+﻿source,nature,ampleur,en % du prix BS
+Erreur Monte-Carlo (N = 100 000),demi-largeur d'IC à 95 %,0.2115542737761622,0.9228358144412977
+Risque de paramètre (IC sur σ),demi-largeur d'IC à 95 %,4.884841084522748,21.308509727492016
+BS(σ historique) : mesure P au lieu de Q,écart au prix de marché,6.135632472690588,26.764675035772797
+"Modèle hors échantillon : BS, σ constant",écart au prix de marché,3.6313802016107957,15.84069962796048
+Modèle hors échantillon : Heston,écart au prix de marché,0.5436477257728995,2.3714840774789585

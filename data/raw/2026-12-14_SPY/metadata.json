@@ -1,0 +1,25 @@
+{
+  "ticker": "SPY",
+  "as_of": "2026-12-14",
+  "downloaded_at": "2026-12-14T18:40:46",
+  "S0": 701.0800170898438,
+  "r": 0.0436,
+  "rate_source": "FRED DGS3MO",
+  "q": 0.010758092718836473,
+  "trailing_dividends": 7.583,
+  "expiries": [
+    "2027-01-15",
+    "2027-03-19",
+    "2027-06-17"
+  ],
+  "n_options": 1190,
+  "price_source": "Yahoo Finance (yfinance), clôtures ajustées",
+  "long_history": {
+    "file": "prices_long.csv",
+    "years": 15,
+    "start": "2011-12-15",
+    "end": "2026-12-11",
+    "n": 3769,
+    "downloaded_at": "2026-12-14T23:45:32"
+  }
+}
