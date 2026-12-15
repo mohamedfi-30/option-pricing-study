@@ -416,6 +416,73 @@
       "verdict (5 %)": "validé"
     }
   ],
+  "es_backtest": [
+    {
+      "méthode": "Normale, σ sur 250 j",
+      "jours": 2768,
+      "violations": 107,
+      "attendues": 69.20000000000006,
+      "perte moyenne réalisée": 0.028582661612769022,
+      "ES moyenne prévue": 0.0213366911655132,
+      "ratio": 1.3396014120018567,
+      "U_ES": 8.928946559557627,
+      "p non conditionnel": 0.0004997501249375312,
+      "p conditionnel": 0.0004997501249375312,
+      "verdict (5 %)": "rejeté"
+    },
+    {
+      "méthode": "EWMA (λ = 0,94)",
+      "jours": 2768,
+      "violations": 103,
+      "attendues": 69.20000000000006,
+      "perte moyenne réalisée": 0.026166114214444324,
+      "ES moyenne prévue": 0.021432336879714246,
+      "ratio": 1.2208707973049178,
+      "U_ES": 7.260686997951101,
+      "p non conditionnel": 0.0004997501249375312,
+      "p conditionnel": 0.0069965017491254375,
+      "verdict (5 %)": "rejeté"
+    },
+    {
+      "méthode": "GARCH(1,1)",
+      "jours": 2768,
+      "violations": 87,
+      "attendues": 69.20000000000006,
+      "perte moyenne réalisée": 0.02643782784175075,
+      "ES moyenne prévue": 0.021874628376616675,
+      "ratio": 1.208606948039035,
+      "U_ES": 5.6520733193821,
+      "p non conditionnel": 0.0004997501249375312,
+      "p conditionnel": 0.1374312843578211,
+      "verdict (5 %)": "rejeté"
+    },
+    {
+      "méthode": "Simulation historique 250 j",
+      "jours": 2768,
+      "violations": 96,
+      "attendues": 69.20000000000006,
+      "perte moyenne réalisée": 0.029455677985971634,
+      "ES moyenne prévue": 0.027003093431620395,
+      "ratio": 1.0908260588943963,
+      "U_ES": 3.194929896039928,
+      "p non conditionnel": 0.0024987506246876563,
+      "p conditionnel": 0.0004997501249375312,
+      "verdict (5 %)": "rejeté"
+    },
+    {
+      "méthode": "GARCH + FHS",
+      "jours": 2768,
+      "violations": 70,
+      "attendues": 69.20000000000006,
+      "perte moyenne réalisée": 0.028197466898531722,
+      "ES moyenne prévue": 0.028159382798076373,
+      "ratio": 1.0013524479825584,
+      "U_ES": 0.5549088766806184,
+      "p non conditionnel": 0.5822088955522239,
+      "p conditionnel": 0.22638680659670166,
+      "verdict (5 %)": "validé"
+    }
+  ],
   "hedging": {
     "sigma_imp": 0.19722884523223924,
     "slope": -0.48340029510057614,

@@ -2,6 +2,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+from scipy.stats import norm
 
 from src.actuarial import gmmb_mc, gmmb_value, guarantee_value_q, in_force, pooling_study, scr_equity, survival
 from src.benchmarks import uncertainty_decomposition
@@ -9,10 +10,13 @@ from src.black_scholes import bs_price, implied_vol
 from src.estimation import block_bootstrap_vol_ci, hist_vol
 from src.garch import (
     christoffersen,
+    du_escanciano,
+    es_backtest,
     fit_garch11,
     garch_filter,
     garch_term_vol,
     kupiec_pof,
+    normal_es,
     simulate_garch11,
     var_backtest,
     var_forecasts,
@@ -224,6 +228,35 @@ def test_backtest_uses_only_past_information_and_validates_true_model():
     assert len(fc) == r.size - 1_000
     bt = var_backtest(fc).set_index(["méthode", "niveau"])
     assert bt.loc[("GARCH(1,1)", "95%"), "p Kupiec"] > 0.01  # le vrai modèle n'est pas rejeté
+
+
+def test_normal_expected_shortfall_matches_tail_average():
+    z = np.random.default_rng(5).standard_normal(2_000_000)
+    losses = -2.0 * z  # perte N(0, 2²)
+    var = np.quantile(losses, 0.975)
+    assert normal_es(2.0, 0.975) == pytest.approx(losses[losses >= var].mean(), rel=5e-3)
+    assert normal_es(2.0, 0.975) > 2.0 * 1.96  # l'ES dépasse la VaR au même niveau
+
+
+def test_du_escanciano_has_correct_size_and_detects_heavy_tails():
+    rng = np.random.default_rng(6)
+    # taille : sur 200 séries de PIT uniformes (H0 vraie), environ 5 % de rejets à 5 %
+    p = np.array([[d["p U_ES"], d["p C_ES"]] for d in
+                  (du_escanciano(rng.random(2_500), n_sim=400, seed=k) for k in range(200))])
+    assert np.all(np.abs((p < 0.05).mean(axis=0) - 0.05) < 0.04)
+    # puissance : rendements de Student t(3) de variance 1, évalués avec une loi normale de même variance
+    x = rng.standard_t(3, 50_000) / np.sqrt(3.0)
+    bad = du_escanciano(norm.cdf(x), n_sim=300)
+    assert bad["U_ES"] > 0 and bad["p U_ES"] < 0.01  # pertes de queue sous-estimées
+
+
+def test_es_backtest_does_not_reject_the_true_model():
+    r = simulate_garch11(2_200, 0.02, 0.08, 0.90, seed=4)
+    es = var_forecasts(pd.Series(r, index=pd.bdate_range("2000-01-03", periods=r.size)), window=1_000).attrs["es"]
+    assert len(es) == r.size - 1_000
+    bt = es_backtest(es).set_index("méthode")
+    assert bt.loc["GARCH(1,1)", "p non conditionnel"] > 0.05
+    assert bt.loc["GARCH(1,1)", "ratio"] == pytest.approx(1.0, abs=0.15)
 
 
 # --------------------------------------------------------------------------- GMMB, mortalité, SCR

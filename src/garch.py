@@ -18,6 +18,9 @@ et GARCH filtré par le quantile empirique des résidus standardisés, la « fil
 simulation » de Barone-Adesi, Giannopoulos & Vosper 1999), puis tests de Kupiec (1995, fréquence des
 violations, khi-deux à 1 ddl) et de Christoffersen (1998, indépendance des violations et
 couverture conditionnelle, khi-deux à 1 et 2 ddl).
+
+Expected Shortfall à 97,5 % (mesure de Bâle pour le risque de marché) : prévisions des cinq méthodes
+et tests de Du & Escanciano (2017) sur les violations cumulées.
 """
 from __future__ import annotations
 
@@ -185,14 +188,29 @@ def _rolling_std(r, window):
     return s.to_numpy()
 
 
+def normal_es(sigma, level: float = 0.975):
+    """Expected Shortfall d'une perte N(0, sigma²) : sigma φ(Φ⁻¹(level)) / (1 - level)."""
+    return np.asarray(sigma, dtype=float) * norm.pdf(norm.ppf(level)) / (1 - level)
+
+
+def _tail_mean(x: np.ndarray, level: float) -> tuple[float, float]:
+    """Quantile empirique à 1 - level et moyenne des valeurs qui lui sont inférieures ou égales."""
+    q = float(np.quantile(x, 1 - level))
+    return q, float(np.mean(x[x <= q]))
+
+
 def var_forecasts(returns: pd.Series, window: int = 1000, short_window: int = 250, refit_every: int = 20,
-                  ewma_lambda: float = 0.94, levels=(0.95, 0.99)) -> pd.DataFrame:
+                  ewma_lambda: float = 0.94, levels=(0.95, 0.99), es_level: float = 0.975) -> pd.DataFrame:
     """VaR à un jour (en perte positive, en décimal) de cinq méthodes, hors échantillon.
 
     Pour chaque jour t >= window, seules les données jusqu'à t-1 sont utilisées. La version FHS
     remplace le quantile gaussien par le quantile empirique des résidus standardisés z_t = r_t / sqrt(h_t)
     de la fenêtre d'estimation : GARCH capte le regroupement des volatilités, le quantile empirique les
     queues épaisses qui subsistent après filtrage.
+
+    `out.attrs["es"]` contient, au niveau `es_level`, la VaR, l'Expected Shortfall et le PIT
+    u_t = F_t(r_t) (probabilité prévue d'un rendement inférieur ou égal au rendement réalisé) de chaque
+    méthode : c'est l'entrée du backtesting de l'ES (`es_backtest`).
     """
     r = returns.to_numpy(dtype=float)
     n = r.size
@@ -210,16 +228,21 @@ def var_forecasts(returns: pd.Series, window: int = 1000, short_window: int = 25
     # GARCH(1,1) ré-estimé tous les refit_every jours sur une fenêtre glissante de window jours
     g = np.empty(idx.size)
     fhs_q = {lv: np.empty(idx.size) for lv in levels}
+    fhs_es = {"q": np.empty(idx.size), "tail": np.empty(idx.size), "pit": np.empty(idx.size)}
     fits = []
     for start in range(window, n, refit_every):
         stop = min(start + refit_every, n)
         fit = fit_garch11(r[start - window:start])
         seg = SCALE * r[start - window:stop]
         h = garch_filter(seg, fit["omega"], fit["alpha"], fit["beta"], fit["h0"])
-        g[start - window:stop - window] = np.sqrt(h[window:stop - start + window]) / SCALE
+        block = slice(start - window, stop - window)
+        g[block] = np.sqrt(h[window:stop - start + window]) / SCALE
         z_in = seg[:window] / np.sqrt(h[:window])
         for lv in levels:
-            fhs_q[lv][start - window:stop - window] = np.quantile(z_in, 1 - lv)
+            fhs_q[lv][block] = np.quantile(z_in, 1 - lv)
+        fhs_es["q"][block], fhs_es["tail"][block] = _tail_mean(z_in, es_level)
+        z_out = seg[window:] / np.sqrt(h[window:stop - start + window])
+        fhs_es["pit"][block] = np.searchsorted(np.sort(z_in), z_out, side="right") / window
         fits.append({"date": returns.index[start], "alpha": fit["alpha"], "beta": fit["beta"],
                      "vol LT": fit["long_run_vol"]})
     sig["GARCH(1,1)"] = g
@@ -233,6 +256,26 @@ def var_forecasts(returns: pd.Series, window: int = 1000, short_window: int = 25
         out[f"Simulation historique 250 j | {lv:.0%}"] = -hs
         out[f"GARCH + FHS | {lv:.0%}"] = -fhs_q[lv] * g
     out.attrs["garch_refits"] = pd.DataFrame(fits)
+
+    # Expected Shortfall au niveau es_level : VaR, ES (pertes positives) et PIT de chaque méthode
+    es = pd.DataFrame({"date": returns.index[idx], "rendement": r[idx]})
+    for name, s in sig.items():
+        es[f"VaR | {name}"] = norm.ppf(es_level) * s
+        es[f"ES | {name}"] = normal_es(s, es_level)
+        es[f"PIT | {name}"] = norm.cdf(r[idx] / s)
+    hs_var, hs_es, hs_pit = np.empty(idx.size), np.empty(idx.size), np.empty(idx.size)
+    for i, t in enumerate(idx):
+        w = r[t - short_window:t]
+        q, tail = _tail_mean(w, es_level)
+        hs_var[i], hs_es[i] = -q, -tail
+        hs_pit[i] = np.count_nonzero(w <= r[t]) / short_window
+    es["VaR | Simulation historique 250 j"], es["ES | Simulation historique 250 j"] = hs_var, hs_es
+    es["PIT | Simulation historique 250 j"] = hs_pit
+    es["VaR | GARCH + FHS"] = -fhs_es["q"] * g
+    es["ES | GARCH + FHS"] = -fhs_es["tail"] * g
+    es["PIT | GARCH + FHS"] = fhs_es["pit"]
+    es.attrs["level"] = es_level
+    out.attrs["es"] = es
     return out
 
 
@@ -251,4 +294,73 @@ def var_backtest(forecasts: pd.DataFrame) -> pd.DataFrame:
                      "attendues": k["attendues"], "taux": k["taux"], "p Kupiec": k["p_pof"],
                      "p indépendance": c["p_ind"], "p couverture cond.": c["p_cc"],
                      "verdict (5 %)": "validé" if ok else "rejeté"})
+    return pd.DataFrame(rows)
+
+
+# --------------------------------------------------------------------------- backtesting de l'Expected Shortfall
+
+def _de_statistics(u: np.ndarray, alpha: float, lags: int) -> tuple[np.ndarray, np.ndarray]:
+    """Statistiques U et C de Du-Escanciano pour chaque ligne d'une matrice de PIT (une ligne = une série)."""
+    T = u.shape[-1]
+    H = (alpha - u) / alpha * (u <= alpha)
+    U = np.sqrt(T) * (H.mean(axis=-1) - alpha / 2) / np.sqrt(alpha * (1 / 3 - alpha / 4))
+    d = H - alpha / 2
+    g0 = np.mean(d**2, axis=-1)
+    rho = np.stack([np.sum(d[..., j:] * d[..., :-j], axis=-1) / (T - j) / g0 for j in range(1, lags + 1)], axis=-1)
+    return U, T * np.sum(rho**2, axis=-1)
+
+
+def du_escanciano(pit, alpha: float = 0.025, lags: int = 5, n_sim: int = 2_000, seed: int = 0) -> dict:
+    """Tests de Du & Escanciano (2017) sur les violations cumulées H_t = (alpha - u_t)/alpha 1{u_t <= alpha}.
+
+    Si le modèle est juste, les PIT u_t sont iid U(0, 1), d'où E[H] = alpha/2 et
+    Var[H] = alpha (1/3 - alpha/4).
+    * Test non conditionnel (analogue ES de Kupiec) : U = sqrt(T) (moyenne(H) - alpha/2) / sqrt(Var[H]),
+      asymptotiquement N(0, 1). U > 0 : pertes de queue plus fréquentes ou plus fortes que prévu.
+    * Test conditionnel (analogue ES de Christoffersen) : C = T sum_{j <= lags} rho_j², asymptotiquement
+      khi-deux à `lags` ddl, où rho_j est l'autocorrélation d'ordre j de H_t : il détecte les pertes en grappes.
+
+    Avec alpha = 2,5 % et quelques milliers de jours, les couples de violations sont trop rares pour que
+    l'approximation du khi-deux soit fiable (taille réelle proche de 8 % pour 5 % nominal). Comme la loi
+    de (u_t) sous H0 est connue exactement (iid uniforme), les p-valeurs sont calculées par simulation
+    de `n_sim` séries de même longueur : le test a alors la taille exacte, quel que soit T.
+    """
+    u = np.asarray(pit, dtype=float)
+    U, C = (float(x) for x in _de_statistics(u, alpha, lags))
+    rng = np.random.default_rng(seed)
+    sims_u, sims_c = [], []
+    for chunk in np.array_split(np.arange(n_sim), max(1, n_sim // 250)):
+        su, sc = _de_statistics(rng.random((chunk.size, u.size)), alpha, lags)
+        sims_u.append(su)
+        sims_c.append(sc)
+    su, sc = np.concatenate(sims_u), np.concatenate(sims_c)
+    return {"H moyen": float(np.mean((alpha - u) / alpha * (u <= alpha))), "attendu": alpha / 2,
+            "U_ES": U, "p U_ES": float((1 + np.sum(np.abs(su) >= abs(U))) / (n_sim + 1)),
+            "C_ES": C, "p C_ES": float((1 + np.sum(sc >= C)) / (n_sim + 1)),
+            "p U_ES asymptotique": float(2 * norm.sf(abs(U))), "p C_ES asymptotique": float(chi2.sf(C, lags))}
+
+
+def es_backtest(es_table: pd.DataFrame, lags: int = 5) -> pd.DataFrame:
+    """Backtesting de l'ES de chaque méthode (table `var_forecasts(...).attrs["es"]`).
+
+    Le ratio « perte moyenne réalisée / ES moyenne prévue » est calculé sur les jours de violation de la
+    VaR au même niveau : il vaut environ 1 si l'ES mesure correctement la sévérité des pertes de queue.
+    """
+    level = float(es_table.attrs.get("level", 0.975))
+    alpha = 1 - level
+    ret = es_table["rendement"].to_numpy()
+    rows = []
+    for col in es_table.columns:
+        if not col.startswith("ES | "):
+            continue
+        method = col.removeprefix("ES | ")
+        viol = ret < -es_table[f"VaR | {method}"].to_numpy()
+        loss = float(-ret[viol].mean()) if viol.any() else np.nan
+        pred = float(es_table[col].to_numpy()[viol].mean()) if viol.any() else np.nan
+        de = du_escanciano(es_table[f"PIT | {method}"].to_numpy(), alpha, lags)
+        ok = de["p U_ES"] > 0.05 and de["p C_ES"] > 0.05
+        rows.append({"méthode": method, "jours": ret.size, "violations": int(viol.sum()),
+                     "attendues": ret.size * alpha, "perte moyenne réalisée": loss, "ES moyenne prévue": pred,
+                     "ratio": loss / pred, "U_ES": de["U_ES"], "p non conditionnel": de["p U_ES"],
+                     "p conditionnel": de["p C_ES"], "verdict (5 %)": "validé" if ok else "rejeté"})
     return pd.DataFrame(rows)

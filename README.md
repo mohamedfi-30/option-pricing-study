@@ -12,10 +12,10 @@ Le modèle est ensuite confronté à des **données réelles** (options SPY, tau
 |---|---|---|
 | Volatilité constante, réfutée par le smile | modèle de Heston calibré, schéma QE d'Andersen | `src/heston.py` |
 | Couverture continue et sans frais | simulation de couverture en delta discrète, mauvaise volatilité, coûts | `src/hedging.py` |
-| Rendements gaussiens i.i.d. | GARCH(1,1) par QMLE, backtesting de VaR (Kupiec, Christoffersen) | `src/garch.py` |
+| Rendements gaussiens i.i.d. | GARCH(1,1) par QMLE, backtesting de la VaR (Kupiec, Christoffersen) et de l'Expected Shortfall (Du-Escanciano) | `src/garch.py` |
 | Pas de démographie ni de capital | garantie GMMB avec mortalité, rachats, SCR action, mutualisation | `src/actuarial.py` |
 
-**Principe directeur : chaque affirmation théorique est vérifiée numériquement.** Le mémoire ([docs/cadre_theorique.md](docs/cadre_theorique.md)) énonce les résultats ; un test automatisé (`tests/`) ou une figure (`reports/png/`) les confronte au calcul. Les 76 tests tournent à chaque modification (intégration continue, Python 3.11 à 3.13).
+**Principe directeur : chaque affirmation théorique est vérifiée numériquement.** Le mémoire ([docs/cadre_theorique.md](docs/cadre_theorique.md)) énonce les résultats ; un test automatisé (`tests/`) ou une figure (`reports/png/`) les confronte au calcul. Les 79 tests tournent à chaque modification (intégration continue, Python 3.11 à 3.13).
 
 ![Smile SPY : marché, Black-Scholes et Heston calibré](reports/png/heston_smile.png)
 
@@ -51,7 +51,7 @@ Le projet suit une progression du cas où la réponse exacte est connue vers des
 | 4. Estimation | Que valent les paramètres estimés sur données réelles ? | volatilité historique, IC sous normalité, corrigé de la kurtosis, bootstrap par blocs | [§7](docs/cadre_theorique.md#7-calibration--estimer-les-paramètres-et-mesurer-leur-incertitude) |
 | 5. Confrontation | Le modèle reproduit-il le marché ? | volatilité implicite (Brent), smile, distinction mesure P / mesure Q | [§8](docs/cadre_theorique.md#8-volatilité-implicite-et-smile) |
 | 6. Modèle | Un meilleur modèle fait-il mieux, hors échantillon ? | Heston : transformée de Fourier, schéma QE, calibration par optimisation, validation croisée | [§10](docs/cadre_theorique.md#10-volatilité-stochastique--le-modèle-de-heston) |
-| 7. Risque | Que coûte la couverture réelle ? Quelle VaR est valide ? | simulation de P&L de couverture ; GARCH par QMLE ; backtesting de Kupiec et Christoffersen | [§11](docs/cadre_theorique.md#11-couverture-dynamique--ce-que-coûte-la-réalité) et [§12](docs/cadre_theorique.md#12-volatilité-conditionnelle-et-backtesting-de-la-var) |
+| 7. Risque | Que coûte la couverture réelle ? Quelle VaR, quelle Expected Shortfall sont valides ? | simulation de P&L de couverture ; GARCH par QMLE ; backtesting de Kupiec, Christoffersen et Du-Escanciano | [§11](docs/cadre_theorique.md#11-couverture-dynamique--ce-que-coûte-la-réalité) et [§12](docs/cadre_theorique.md#12-volatilité-conditionnelle-et-backtesting-de-la-var) |
 | 8. Actuariat | Combien vaut et combien coûte en capital une garantie d'assurance-vie ? | put sous Q, VaR et CTE sous P, mortalité de Makeham, rachats, SCR action de Solvabilité II, mutualisation | [§9](docs/cadre_theorique.md#9-application-actuarielle--la-garantie-plancher-dun-contrat-en-unités-de-compte) |
 | 9. Synthèse | Quelle source d'erreur domine ? | décomposition : erreur numérique, risque de paramètre, écart P/Q, risque de modèle hors échantillon | [§13](docs/cadre_theorique.md#13-synthèse--hiérarchie-des-sources-dincertitude) |
 
@@ -95,7 +95,7 @@ Snapshot SPY figé du 14/12/2026 ; call de référence K = 705, T = 95 jours ; p
 | Vendeur du call à 19,7 % quand la volatilité réalisée vaut 15,4 % | P&L moyen +6,1, probabilité de perte ≈ 0 % |
 | Même vente quand la volatilité réalisée vaut 19,7 % | P&L moyen ≈ 0, probabilité de perte 50 % |
 
-### GARCH et backtesting de VaR (SPY, 2011-2026)
+### GARCH, VaR et Expected Shortfall (SPY, 2011-2026)
 
 | Constat | Valeur |
 |---|---|
@@ -103,6 +103,8 @@ Snapshot SPY figé du 14/12/2026 ; call de référence K = 705, T = 95 jours ; p
 | Kurtosis : rendements / résidus standardisés | 17,5 / 5,2 |
 | VaR 99 % sur 2 768 jours (28 violations attendues) : normale / EWMA / GARCH / historique / **GARCH + FHS** | 74 / 64 / 61 / 46 / **33** |
 | Méthodes validées par Kupiec et Christoffersen à 99 % | **GARCH + FHS uniquement** |
+| Expected Shortfall 97,5 % (mesure de Bâle) : perte réalisée / ES prévue, normale / EWMA / GARCH / historique / **GARCH + FHS** | 1,34 / 1,22 / 1,21 / 1,09 / **1,00** |
+| Méthodes dont l'ES est validée par Du-Escanciano (fréquence, taille et grappes des pertes de queue) | **GARCH + FHS uniquement** (70 violations pour 69 attendues) |
 
 ### Application actuarielle (garantie plancher GMMB, 50 ans, 10 ans, rachats 5 %)
 
@@ -126,10 +128,10 @@ Chaque ligne renvoie à un résultat chiffré et à l'endroit où le vérifier.
 | Estimation de sensibilités | différences finies et CRN, pathwise, ratio de vraisemblance | écart-type du Gamma divisé par 68 grâce aux CRN | `test_crn_reduces_gamma_variance`, `test_pathwise_and_likelihood_ratio_unbiased` |
 | Statistique des séries temporelles | dépendance, bootstrap par blocs, QMLE, erreurs sandwich | IC sur σ élargi de 45 % par le bootstrap par blocs ; GARCH : persistance 0,958 | `test_block_bootstrap_widens_the_interval_under_volatility_clustering`, `test_garch_qmle_recovers_simulated_parameters` |
 | Optimisation et méthodes numériques | moindres carrés non linéaires sous contraintes, multi-départs, quadrature de Gauss-Legendre, méthode de Brent | Heston retrouve ses paramètres sur données synthétiques ; quadrature exacte à 10⁻⁸ | `test_calibration_recovers_parameters_from_synthetic_prices`, `test_heston_quadrature_matches_adaptive_reference` |
-| Validation de modèles | validation hors échantillon, backtesting, tests du rapport de vraisemblance | Heston 5 à 18 fois plus précis hors échantillon ; seule la VaR GARCH + FHS validée à 99 % | `test_out_of_sample_validation_predicts_an_unseen_expiry`, `test_christoffersen_statistic_matches_hand_computation` |
-| Gestion des risques | Grecques, couverture discrète, prime de variance, VaR | erreur de couverture en 1/√N (pente −0,48) ; E[P&L] = C(σ_imp) − C(σ_réel) vérifiée | `test_discrete_hedging_error_decreases_as_one_over_sqrt_n`, `test_expected_pnl_equals_price_difference_whatever_the_hedge` |
+| Validation de modèles | validation hors échantillon, backtesting, tests du rapport de vraisemblance | Heston 5 à 18 fois plus précis hors échantillon ; seules la VaR et l'ES de GARCH + FHS validées | `test_out_of_sample_validation_predicts_an_unseen_expiry`, `test_christoffersen_statistic_matches_hand_computation`, `test_du_escanciano_has_correct_size_and_detects_heavy_tails` |
+| Gestion des risques | Grecques, couverture discrète, prime de variance, VaR, Expected Shortfall | erreur de couverture en 1/√N (pente −0,48) ; E[P&L] = C(σ_imp) − C(σ_réel) vérifiée ; ES gaussienne sous-estimée de 21 à 34 % | `test_discrete_hedging_error_decreases_as_one_over_sqrt_n`, `test_expected_pnl_equals_price_difference_whatever_the_hedge` |
 | Actuariat et Solvabilité II | valorisation market-consistent, VaR/CTE, mortalité, rachats, SCR, mutualisation | garantie 3,17 (contrôle MC 3,17 ± 0,04) ; SCR 9,8 pour 100 de prime ; CV plancher 3,77 | `test_gmmb_monte_carlo_contains_closed_form`, `test_scr_is_positive_and_increases_with_symmetric_adjustment`, `test_pooling_diversifies_mortality_but_not_financial_risk` |
-| Génie logiciel | code modulaire, tests, intégration continue, reproductibilité | 76 tests ; CI sous Python 3.11 à 3.13 ; deux exécutions donnent le même résultat | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
+| Génie logiciel | code modulaire, tests, intégration continue, reproductibilité | 79 tests ; CI sous Python 3.11 à 3.13 ; deux exécutions donnent le même résultat | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
 
 ### Figures principales
 
@@ -147,7 +149,7 @@ Python 3.11 ou plus récent (développé avec 3.14). Sous Windows, remplacer `py
 
 ```bash
 pip install -r requirements.txt      # ou : pip install -e ".[dev]"
-python -m pytest                     # 76 tests, environ 2 min
+python -m pytest                     # 79 tests, environ 2 min
 python -m pytest -m "not slow"       # sans les tests du tableau de bord
 python -m ruff check .               # analyse statique (0 erreur attendue)
 python main.py                       # pipeline complet sur le snapshot figé (aucun accès réseau)
@@ -171,12 +173,12 @@ src/
   benchmarks.py      convergence, RMSE, couverture, biais d'Euler, martingale, décomposition des incertitudes
   heston.py          fonction caractéristique, prix semi-fermé, schéma QE, calibration, validation hors échantillon
   hedging.py         couverture en delta discrète sous P, mauvaise volatilité, coûts de transaction
-  garch.py           GARCH(1,1) par QMLE, erreurs robustes, prévisions, VaR et tests de Kupiec / Christoffersen
+  garch.py           GARCH(1,1) par QMLE, erreurs robustes, prévisions, VaR, Expected Shortfall, tests de Kupiec / Christoffersen / Du-Escanciano
   actuarial.py       garantie plancher : valeur sous Q, VaR / CTE sous P, mortalité, rachats, SCR, mutualisation
   data_loader.py     snapshot daté yfinance + FRED, historique long, nettoyage de la chaîne d'options, calibration
 visualization/plots.py   figures Plotly partagées
 tests/test_models.py       42 tests du socle (une affirmation théorique par test)
-tests/test_extensions.py   31 tests : Heston (dont validation hors échantillon), couverture, GARCH, GMMB, bootstrap
+tests/test_extensions.py   34 tests : Heston (dont validation hors échantillon), couverture, GARCH, VaR et ES, GMMB, bootstrap
 tests/test_app.py          3 tests de fumée du tableau de bord (Streamlit AppTest, marqués slow)
 notebooks/analysis_report.ipynb   rapport exécuté
 docs/cadre_theorique.md           mémoire théorique et bibliographie
@@ -199,7 +201,7 @@ Les cours et les options proviennent de Yahoo Finance via `yfinance`, les taux d
 
 ## Références principales
 
-Black & Scholes (1973) · Merton (1973) · Harrison & Pliska (1981) · Boyle (1977) · Glasserman (2003) · Delbaen & Schachermayer (1994) · Künsch (1989) · Heston (1993) · Albrecher et al. (2007) · Andersen (2008) · Boyle & Emanuel (1980) · Leland (1985) · Bollerslev (1986) · Kupiec (1995) · Christoffersen (1998) · Barone-Adesi et al. (1999) · Boyle & Hardy (1997) · Hardy (2003) · Règlement délégué (UE) 2015/35. La bibliographie complète figure dans [docs/cadre_theorique.md](docs/cadre_theorique.md).
+Black & Scholes (1973) · Merton (1973) · Harrison & Pliska (1981) · Boyle (1977) · Glasserman (2003) · Delbaen & Schachermayer (1994) · Künsch (1989) · Heston (1993) · Albrecher et al. (2007) · Andersen (2008) · Boyle & Emanuel (1980) · Leland (1985) · Bollerslev (1986) · Kupiec (1995) · Christoffersen (1998) · Barone-Adesi et al. (1999) · Artzner et al. (1999) · Acerbi & Tasche (2002) · Du & Escanciano (2017) · BCBS (2019) · Boyle & Hardy (1997) · Hardy (2003) · Règlement délégué (UE) 2015/35. La bibliographie complète figure dans [docs/cadre_theorique.md](docs/cadre_theorique.md).
 
 ## Licence
 

@@ -30,7 +30,7 @@ from src.data_loader import (
     year_fraction,
 )
 from src.estimation import log_returns, normality_tests, price_ci_from_sigma, qq_points
-from src.garch import fit_garch11, garch_term_vol, var_backtest, var_forecasts
+from src.garch import es_backtest, fit_garch11, garch_term_vol, var_backtest, var_forecasts
 from src.greeks_mc import gamma_variance_study, greeks_comparison
 from src.hedging import hedge_error_study, simulate_delta_hedge, transaction_cost_study, wrong_vol_study
 from src.heston import calibrate_heston, heston_mc, heston_price, model_comparison, out_of_sample_test
@@ -235,11 +235,15 @@ def run(refresh: bool = False, synthetic: bool = False, ticker: str = "SPY", png
         fc = var_forecasts(rets_long)
         bt = var_backtest(fc)
         bt.to_csv(PROCESSED_DIR / "garch_backtest.csv", index=False, encoding="utf-8-sig")
+        es_bt = es_backtest(fc.attrs["es"])
+        es_bt.to_csv(PROCESSED_DIR / "es_backtest.csv", index=False, encoding="utf-8-sig")
         term.to_csv(PROCESSED_DIR / "vol_term_structure.csv", index=False, encoding="utf-8-sig")
         key["garch"] = {k: v for k, v in gfit.items() if k != "cond_vol_annual"}
         key["garch"]["sample"] = [str(rets_long.index[0].date()), str(rets_long.index[-1].date())]
         key["vol_term_structure"] = term.to_dict(orient="records")
         key["var_backtest"] = bt.to_dict(orient="records")
+        key["es_backtest"] = es_bt.to_dict(orient="records")
+        figs["es_backtest"] = plots.fig_es_backtest(es_bt)
         figs["garch_vol"] = plots.fig_garch_vol(rets_long.index, rets_long.to_numpy(), gfit["cond_vol_annual"])
         figs["vol_term_structure"] = plots.fig_vol_term_structure(term, sigma)
         figs["var_backtest"] = plots.fig_var_backtest(fc, "GARCH + FHS | 99%")
@@ -251,6 +255,9 @@ def run(refresh: bool = False, synthetic: bool = False, ticker: str = "SPY", png
         print(term.to_string(index=False, float_format=lambda x: f"{x:,.3f}"))
         print(bt[["méthode", "niveau", "violations", "attendues", "p Kupiec", "p couverture cond.", "verdict (5 %)"]]
               .to_string(index=False, float_format=lambda x: f"{x:,.3f}"))
+        print("\n=== Expected Shortfall à 97,5 % (Du & Escanciano 2017) ===")
+        print(es_bt[["méthode", "violations", "attendues", "ratio", "U_ES", "p non conditionnel", "p conditionnel",
+                     "verdict (5 %)"]].to_string(index=False, float_format=lambda x: f"{x:,.3f}"))
 
     # 8. Couverture dynamique en delta
     sigma_imp = iv_ref if iv_ref is not None else sigma

@@ -409,6 +409,24 @@ def fig_var_backtest(fc: pd.DataFrame, column: str) -> go.Figure:
     return _layout(fig, "Backtesting hors échantillon de la VaR à un jour", "date", "log-rendement", height=440)
 
 
+def fig_es_backtest(bt: pd.DataFrame) -> go.Figure:
+    """Sévérité des pertes de queue : perte moyenne réalisée / ES prévue, les jours de violation de la VaR."""
+    d = bt.iloc[::-1]
+    ok = d["verdict (5 %)"] == "validé"
+    fig = go.Figure(go.Bar(x=d["ratio"], y=d["méthode"], orientation="h", name="",
+                           marker=dict(color=[GOOD if v else CRITICAL for v in ok],
+                                       line=dict(color="#ffffff", width=2)),
+                           text=[f"{v:.2f}  ({'✓ validé' if o else '✗ rejeté'}, {n} violations)"
+                                 for v, o, n in zip(d["ratio"], ok, d["violations"], strict=True)],
+                           textposition="outside", textfont=dict(color=INK_2),
+                           hovertemplate="%{y}<br>ratio %{x:.3f}<extra></extra>"))
+    fig.add_vline(x=1.0, line=dict(color=INK, width=1.5, dash="dash"), annotation_text="ES exacte",
+                  annotation_position="top", annotation_font_color=INK)
+    fig.update_xaxes(range=[0, 1.45 * max(1.0, float(d["ratio"].max()))])
+    return _layout(fig, "Expected Shortfall à 97,5 % : perte moyenne réalisée / ES prévue (jours de violation)",
+                   "ratio (1 = sévérité des pertes correctement prévue)", "", height=320)
+
+
 # ----------------------------------------------------------------- GMMB et Solvabilité II
 
 def fig_scr(df: pd.DataFrame) -> go.Figure:

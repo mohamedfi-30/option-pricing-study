@@ -20,7 +20,7 @@
 - [9. Application actuarielle : la garantie plancher d'un contrat en unités de compte](#9-application-actuarielle--la-garantie-plancher-dun-contrat-en-unités-de-compte)
 - [10. Volatilité stochastique : le modèle de Heston](#10-volatilité-stochastique--le-modèle-de-heston)
 - [11. Couverture dynamique : ce que coûte la réalité](#11-couverture-dynamique--ce-que-coûte-la-réalité)
-- [12. Volatilité conditionnelle et backtesting de la VaR](#12-volatilité-conditionnelle-et-backtesting-de-la-var)
+- [12. Volatilité conditionnelle et backtesting de la VaR](#12-volatilité-conditionnelle-et-backtesting-de-la-var), dont [12.4 Expected Shortfall](#124-expected-shortfall--mesurer-la-taille-des-pertes-pas-seulement-leur-fréquence)
 - [13. Synthèse : hiérarchie des sources d'incertitude](#13-synthèse--hiérarchie-des-sources-dincertitude)
 - [Bibliographie](#bibliographie)
 
@@ -585,6 +585,52 @@ $$LR_{\text{pof}} = -2\ln\frac{(1-p)^{T-x}p^x}{(1-\hat p)^{T-x}\hat p^{\,x}} \si
 
 C'est exactement la logique réglementaire : Bâle utilise le comptage des violations (« feux tricolores »), et Solvabilité II exige de valider les modèles internes par des tests rétrospectifs.
 
+### 12.4 Expected Shortfall : mesurer la taille des pertes, pas seulement leur fréquence
+
+La VaR répond à la question « à partir de quelle perte ? », mais elle ne dit rien de **ce que l'on perd au-delà**. Deux positions de même VaR peuvent avoir des pertes de queue très différentes. La VaR n'est pas non plus **sous-additive** : la VaR d'un portefeuille peut dépasser la somme des VaR de ses composantes, ce qui pénalise la diversification. L'Expected Shortfall corrige ces deux défauts.
+
+$$\mathrm{ES}_\alpha = \mathbb{E}\big[L \mid L \ge \mathrm{VaR}_\alpha\big] \quad\text{(loi de perte continue)}, \qquad \mathrm{ES}^{\text{gauss}}_\alpha = \sigma\,\frac{\varphi\big(\Phi^{-1}(\alpha)\big)}{1-\alpha}.$$
+
+- C'est une **mesure de risque cohérente** au sens d'Artzner et al. (1999). Acerbi & Tasche (2002) montrent que ses différentes définitions coïncident pour une loi de perte continue.
+- C'est la **mesure réglementaire** de Bâle pour le risque de marché, dans la révision de 2019 : « *In calculating ES, a bank must use a 97.5th percentile, one-tailed confidence level* » (BCBS 2019, MAR33.3). Pour une loi normale, l'ES à 97,5 % (2,34 σ) est proche de la VaR à 99 % (2,33 σ). L'ES mesure donc la même zone de la distribution, mais en tenant compte de la forme de la queue.
+
+**Prévisions.** Pour chaque méthode, l'ES à un jour est calculée hors échantillon, comme la VaR :
+- pour les méthodes gaussiennes, par la formule fermée ci-dessus ;
+- pour la simulation historique, par la moyenne des pertes de la fenêtre au-delà du quantile à 2,5 % ;
+- pour GARCH + FHS, par $\sigma_t$ multiplié par la moyenne des résidus standardisés au-delà de leur quantile.
+
+**Tests de Du & Escanciano (2017).** On note $u_t = \hat F_t(r_t)$ la probabilité, prévue la veille, d'un rendement inférieur ou égal au rendement réalisé (PIT). La *violation cumulée* s'écrit
+
+$$H_t = \frac{\alpha - u_t}{\alpha}\,\mathbf{1}\{u_t \le \alpha\}, \qquad \alpha = 2{,}5\,\%.$$
+
+Elle est nulle hors de la queue. Dans la queue, elle croît avec la gravité de la perte. Si le modèle est juste, les $u_t$ sont i.i.d. uniformes, d'où $\mathbb{E}[H_t] = \alpha/2$ et $\mathrm{Var}[H_t] = \alpha(1/3 - \alpha/4)$.
+- **Test non conditionnel** (l'analogue ES de Kupiec) : $U_{ES} = \sqrt{T}\,(\bar H - \alpha/2)/\sqrt{\alpha(1/3-\alpha/4)}$. Il juge à la fois la fréquence et la taille des pertes de queue. Une valeur $U_{ES} > 0$ signale une ES sous-estimée.
+- **Test conditionnel** (l'analogue ES de Christoffersen) : $C_{ES} = T\sum_{j=1}^{5}\hat\rho_j^2$, où $\hat\rho_j$ est l'autocorrélation de $H_t$. Il détecte les pertes de queue **en grappes**.
+
+Avec 2,5 % de queue et quelques milliers de jours, les couples de violations sont rares. L'approximation asymptotique du test conditionnel par un $\chi^2_5$ rejette alors à tort environ 8 % du temps au lieu de 5 %. Sous H0, la loi des $u_t$ est connue exactement (i.i.d. uniforme) : les p-valeurs sont donc calculées **par simulation** de 2 000 séries de même longueur, ce qui donne au test sa taille exacte.
+
+> **Vérification numérique.**
+> - `test_normal_expected_shortfall_matches_tail_average` : la formule fermée est égale à la moyenne Monte-Carlo de la queue, sur 2 millions de tirages.
+> - `test_du_escanciano_has_correct_size_and_detects_heavy_tails` : sur 200 séries de PIT uniformes, le taux de rejet à 5 % est proche de 5 % pour les deux tests. Des rendements de Student t(3), évalués avec une loi normale de même variance, sont rejetés ($U_{ES} > 0$).
+> - `test_es_backtest_does_not_reject_the_true_model` : sur un GARCH gaussien simulé, la méthode GARCH(1,1) n'est pas rejetée, et son ratio perte réalisée / ES prévue est proche de 1.
+
+> **Résultats** sur les mêmes 2 768 jours hors échantillon, avec l'ES à 97,5 %. Le ratio est la perte moyenne réalisée divisée par l'ES moyenne prévue, calculé les jours de violation de la VaR à 97,5 % : il vaut 1 si la sévérité des pertes est bien prévue.
+>
+> | Méthode | Violations (attendues 69) | Ratio | $U_{ES}$ | p non cond. | p cond. | Verdict |
+> |---|---|---|---|---|---|---|
+> | Normale, σ sur 250 j | 107 | 1,34 | 8,9 | < 0,001 | < 0,001 | rejeté |
+> | EWMA (λ = 0,94) | 103 | 1,22 | 7,3 | < 0,001 | 0,007 | rejeté |
+> | GARCH(1,1) gaussien | 87 | 1,21 | 5,7 | < 0,001 | 0,14 | rejeté |
+> | Simulation historique 250 j | 96 | 1,09 | 3,2 | 0,002 | < 0,001 | rejeté |
+> | **GARCH + FHS** | **70** | **1,00** | **0,6** | **0,58** | **0,23** | **validé** |
+>
+> **Lecture.**
+> - Les méthodes gaussiennes se trompent deux fois : trop de violations, puis des pertes plus lourdes que prévu les jours de violation. Elles sous-estiment la sévérité de **21 à 34 %**.
+> - La simulation historique a une ES presque juste en moyenne (ratio 1,09). Mais ses pertes de queue arrivent en grappes, car sa fenêtre de 250 jours réagit trop lentement : le test conditionnel la rejette.
+> - Seul GARCH + FHS passe les deux tests : 70 violations pour 69 attendues, et une perte moyenne de queue de 2,82 % pour une ES prévue de 2,82 %.
+>
+> La conclusion du §12.3 tient donc pour la mesure réglementaire actuelle : il faut à la fois une volatilité conditionnelle et une queue non gaussienne.
+
 ---
 
 ## 13. Synthèse : hiérarchie des sources d'incertitude
@@ -608,7 +654,7 @@ Pour le call de référence (prix BS 22,92, prix de marché 29,06), le tableau r
 
 Mais cette maîtrise numérique n'est que la première marche. Les erreurs dominantes viennent de la **statistique** (estimer σ quand les rendements ont des queues épaisses et sont dépendants), de la **mesure** (σ historique sous $\mathbb{P}$ contre prix sous $\mathbb{Q}$) et du **modèle** (volatilité non constante). Le projet les traite une à une :
 - hors échantillon, Heston prédit une échéance qu'il n'a pas vue avec une erreur 5 à 18 fois plus faible qu'un σ constant ;
-- GARCH filtré produit une VaR validée par les tests de Kupiec et de Christoffersen ;
+- GARCH filtré produit une VaR validée par les tests de Kupiec et de Christoffersen, et une Expected Shortfall à 97,5 %, la mesure de Bâle, validée par ceux de Du et Escanciano ;
 - la simulation de couverture chiffre ce que coûtent la discrétisation et la mauvaise volatilité ;
 - la démographie et le SCR montrent que, pour un assureur, le risque financier non diversifiable dicte le capital.
 
@@ -626,10 +672,12 @@ Mais cette maîtrise numérique n'est que la première marche. Les erreurs domin
 
 Toutes les références ont été vérifiées en ligne (DOI via Crossref, page de l'éditeur ou catalogue de bibliothèque) : auteurs, année, revue, volume et pages.
 
+- Acerbi, C. & Tasche, D. (2002). On the coherence of expected shortfall. *Journal of Banking & Finance*, 26(7), 1487–1503.
 - Albrecher, H., Mayer, P., Schoutens, W. & Tistaert, J. (2007). The little Heston trap. *Wilmott Magazine*, janvier 2007, 83–92.
 - Andersen, L. (2008). Simple and efficient simulation of the Heston stochastic volatility model. *Journal of Computational Finance*, 11(3), 1–42.
 - Artzner, P., Delbaen, F., Eber, J.-M. & Heath, D. (1999). Coherent measures of risk. *Mathematical Finance*, 9(3), 203–228.
 - Barone-Adesi, G., Giannopoulos, K. & Vosper, L. (1999). VaR without correlations for portfolios of derivative securities. *Journal of Futures Markets*, 19(5), 583–602.
+- Basel Committee on Banking Supervision (2019). *Minimum capital requirements for market risk*. Bank for International Settlements, janvier 2019 (MAR33.3 : ES à 97,5 %).
 - Bates, D. S. (1996). Jumps and stochastic volatility: Exchange rate processes implicit in Deutsche Mark options. *Review of Financial Studies*, 9(1), 69–107.
 - Black, F. & Scholes, M. (1973). The pricing of options and corporate liabilities. *Journal of Political Economy*, 81(3), 637–654.
 - Bollerslev, T. (1986). Generalized autoregressive conditional heteroskedasticity. *Journal of Econometrics*, 31(3), 307–327.
@@ -644,6 +692,7 @@ Toutes les références ont été vérifiées en ligne (DOI via Crossref, page d
 - Commission européenne (2015). Règlement délégué (UE) 2015/35 complétant la directive 2009/138/CE (Solvabilité II), art. 169 (risque sur actions) et 172 (ajustement symétrique).
 - Dickson, D. C. M., Hardy, M. R. & Waters, H. R. (2013). *Actuarial Mathematics for Life Contingent Risks*, 2e éd. Cambridge University Press. Loi de Makeham de l'exemple 3.13 (A = 0,00022 ; B = 2,7·10⁻⁶ ; c = 1,124).
 - Delbaen, F. & Schachermayer, W. (1994). A general version of the fundamental theorem of asset pricing. *Mathematische Annalen*, 300(1), 463–520.
+- Du, Z. & Escanciano, J. C. (2017). Backtesting expected shortfall: Accounting for tail risk. *Management Science*, 63(4), 940–958.
 - Dupire, B. (1994). Pricing with a smile. *Risk*, 7(1), 18–20.
 - Engle, R. F. (1982). Autoregressive conditional heteroscedasticity with estimates of the variance of United Kingdom inflation. *Econometrica*, 50(4), 987–1007.
 - Gatheral, J. (2006). *The Volatility Surface: A Practitioner's Guide*. Wiley.

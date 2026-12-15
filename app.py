@@ -15,7 +15,7 @@ from src.actuarial import compare_approaches, gmmb_mc, gmmb_value, pooling_study
 from src.black_scholes import bs_price
 from src.data_loader import calibrate, download_snapshot, list_snapshots, load_snapshot, market_vs_bs, year_fraction
 from src.estimation import log_returns, normality_tests, price_ci_from_sigma, qq_points
-from src.garch import fit_garch11, garch_term_vol, var_backtest, var_forecasts
+from src.garch import es_backtest, fit_garch11, garch_term_vol, var_backtest, var_forecasts
 from src.greeks_mc import gamma_variance_study, greeks_comparison
 from src.hedging import hedge_error_study, simulate_delta_hedge, wrong_vol_study
 from src.heston import HestonParams, calibrate_heston, heston_mc, heston_price, model_comparison, out_of_sample_test
@@ -114,7 +114,7 @@ def cached_garch(folder: str):
     term = pd.DataFrame({"échéance": snap_.meta["expiries"], "jours": days, "IV ATM (marché)": atm,
                          "prévision GARCH": garch_term_vol(fit, [round(x * 252 / 365) for x in days])})
     fc = var_forecasts(rets)
-    return rets, fit, term, fc, var_backtest(fc), snap_.prices_long is not None
+    return rets, fit, term, fc, var_backtest(fc), es_backtest(fc.attrs["es"]), snap_.prices_long is not None
 
 
 @st.cache_data(show_spinner="Simulation de la couverture…")
@@ -435,7 +435,7 @@ with tabs[10]:
     if snap is None:
         st.warning("Aucun snapshot : lancez `py main.py --refresh`.")
     else:
-        rets_l, gfit, term, fc, bt, has_long = cached_garch(folder_path)
+        rets_l, gfit, term, fc, bt, es_bt, has_long = cached_garch(folder_path)
         if not has_long:
             st.warning("Historique long absent : GARCH est estimé sur 2 ans. Lancez `py main.py --refresh`.")
         a, b, c, d, e = st.columns(5)
@@ -466,6 +466,18 @@ with tabs[10]:
             "regroupement des volatilités mais, à 99 %, la queue gaussienne est trop fine : toutes les méthodes "
             "gaussiennes sont rejetées. En remplaçant le quantile gaussien par celui des résidus standardisés "
             "(*filtered historical simulation*, Barone-Adesi et al. 1999), on passe les deux tests aux deux niveaux.")
+        st.subheader("Expected Shortfall à 97,5 %")
+        st.dataframe(es_bt.style.format({"attendues": "{:.1f}", "perte moyenne réalisée": "{:.2%}",
+                                         "ES moyenne prévue": "{:.2%}", "ratio": "{:.3f}", "U_ES": "{:.2f}",
+                                         "p non conditionnel": "{:.3f}", "p conditionnel": "{:.3f}"}),
+                     width="stretch", hide_index=True)
+        show(plots.fig_es_backtest(es_bt))
+        st.markdown(
+            "**Lecture.** La VaR dit *à partir de quand* on perd, l'Expected Shortfall *combien* on perd en "
+            "moyenne au-delà : c'est la mesure retenue par Bâle (FRTB) pour le risque de marché. Le ratio compare "
+            "la perte réalisée à l'ES prévue les jours de violation (1 = sévérité juste). Les tests de Du & "
+            "Escanciano (2017) jugent la fréquence et la taille des pertes de queue (non conditionnel) et leur "
+            "regroupement (conditionnel), avec des p-valeurs simulées sous H0.")
 
 # ----------------------------------------------------------------- 12. Actuariat
 with tabs[11]:
