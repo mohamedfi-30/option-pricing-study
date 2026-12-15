@@ -6,7 +6,7 @@
 
 Sorties :
     data/processed/*.csv            tableaux de résultats (dont Heston, couverture, GARCH, GMMB et SCR)
-    data/processed/key_results.json chiffres clés repris dans le README et la fiche de candidature
+    data/processed/key_results.json chiffres clés repris dans le README et le mémoire
     reports/*.html                  figures interactives autonomes
 """
 from __future__ import annotations
@@ -303,7 +303,7 @@ def run(refresh: bool = False, synthetic: bool = False, ticker: str = "SPY", png
 
     for name, fig in figs.items():
         fig.write_html(REPORTS_DIR / f"{name}.html", include_plotlyjs="cdn")
-        if png:  # images statiques pour un rapport PDF ou un dossier de candidature (nécessite kaleido)
+        if png:  # images statiques reprises dans le README (nécessite kaleido)
             (REPORTS_DIR / "png").mkdir(exist_ok=True)
             fig.write_image(REPORTS_DIR / "png" / f"{name}.png", width=1100, height=fig.layout.height or 450, scale=2)
     (PROCESSED_DIR / "key_results.json").write_text(json.dumps(key, indent=2, ensure_ascii=False, default=float),

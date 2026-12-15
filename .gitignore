@@ -8,5 +8,3 @@ build/
 *.egg-info/
 # figures HTML interactives (lourdes, régénérées par `python main.py`) ; les PNG restent versionnés
 reports/*.html
-# préparation personnelle de candidature : non publiée
-docs/fiche_candidature.md

@@ -19,6 +19,19 @@ Le modèle est ensuite confronté à des **données réelles** (options SPY, tau
 
 ![Smile SPY : marché, Black-Scholes et Heston calibré](reports/png/heston_smile.png)
 
+## Sommaire
+
+1. [Lire ce dépôt en 10 minutes](#lire-ce-dépôt-en-10-minutes)
+2. [Démarche](#démarche)
+3. [Résultats clés](#résultats-clés)
+4. [Compétences mobilisées](#compétences-mobilisées)
+5. [Lancer le projet](#lancer-le-projet)
+6. [Organisation du code](#organisation-du-code)
+7. [Données](#données)
+8. [Limites assumées](#limites-assumées)
+9. [Références principales](#références-principales)
+10. [Licence](#licence)
+
 ## Lire ce dépôt en 10 minutes
 
 1. **Ce README** : la démarche, les résultats chiffrés et les compétences mobilisées.

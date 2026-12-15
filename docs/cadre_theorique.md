@@ -6,6 +6,26 @@
 
 ---
 
+## Sommaire
+
+- [0. Problématique](#0-problématique)
+- [1. Modèle de marché](#1-modèle-de-marché)
+- [2. Absence d'arbitrage et mesure risque-neutre](#2-absence-darbitrage-et-mesure-risque-neutre)
+- [3. Formule fermée de Black-Scholes-Merton](#3-formule-fermée-de-black-scholes-merton)
+- [4. Les Grecques : sensibilités et couverture](#4-les-grecques--sensibilités-et-couverture)
+- [5. L'estimateur Monte-Carlo](#5-lestimateur-monte-carlo)
+- [6. Estimer les Grecques par simulation](#6-estimer-les-grecques-par-simulation)
+- [7. Calibration : estimer les paramètres et mesurer leur incertitude](#7-calibration--estimer-les-paramètres-et-mesurer-leur-incertitude)
+- [8. Volatilité implicite et smile](#8-volatilité-implicite-et-smile)
+- [9. Application actuarielle : la garantie plancher d'un contrat en unités de compte](#9-application-actuarielle--la-garantie-plancher-dun-contrat-en-unités-de-compte)
+- [10. Volatilité stochastique : le modèle de Heston](#10-volatilité-stochastique--le-modèle-de-heston)
+- [11. Couverture dynamique : ce que coûte la réalité](#11-couverture-dynamique--ce-que-coûte-la-réalité)
+- [12. Volatilité conditionnelle et backtesting de la VaR](#12-volatilité-conditionnelle-et-backtesting-de-la-var)
+- [13. Synthèse : hiérarchie des sources d'incertitude](#13-synthèse--hiérarchie-des-sources-dincertitude)
+- [Bibliographie](#bibliographie)
+
+---
+
 ## 0. Problématique
 
 Une option européenne de payoff $h(S_T)$ donne à son détenteur un flux aléatoire à la date $T$. **Quel est son prix aujourd'hui ?** La théorie de l'absence d'arbitrage répond qu'il s'agit d'une **espérance actualisée sous une mesure de probabilité particulière**. Le modèle de Black-Scholes (1973) et Merton (1973) en fournit une formule fermée.
